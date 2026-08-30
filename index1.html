@@ -1,9 +1,484 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Expense-Splitter</title>
-    </head>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title> Group Expense Splitter </title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #1B2B22;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232,185,74,0.05), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(217,108,140,0.06), transparent 45%);
+    color: #EDEAE0;
+    font-family: 'Work Sans', -apple-system, sans-serif;
+  }
+
+  .header {
+    padding: 30px 24px 18px;
+    border-bottom: 2px dashed rgba(237,234,224,0.2);
+    text-align: center;
+  }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #6FA88F;
+    margin: 0 0 6px;
+  }
+  .title {
+    font-family: 'Kalam', cursive;
+    font-size: clamp(32px, 5vw, 46px);
+    font-weight: 700;
+    margin: 0;
+    color: #E8B94A;
+    transform: rotate(-1deg);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) 1fr;
+    align-items: start;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    padding: 26px 22px;
+    border-right: 2px dashed rgba(237,234,224,0.15);
+  }
+  @media (max-width: 800px) {
+    .panel { border-right: none; border-bottom: 2px dashed rgba(237,234,224,0.15); }
+  }
+
+  .section-label {
+    font-family: 'Kalam', cursive;
+    font-size: 18px;
+    color: #EDEAE0;
+    margin: 0 0 12px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8FAF9D;
+    margin-bottom: 6px;
+  }
+
+  .input, .select {
+    width: 100%;
+    background: #24352A;
+    border: 1px solid rgba(237,234,224,0.18);
+    color: #EDEAE0;
+    padding: 9px 11px;
+    border-radius: 4px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14px;
+  }
+  .input:focus, .select:focus, .btn:focus-visible, .check-label:focus-within {
+    outline: 2px solid #E8B94A;
+    outline-offset: 2px;
+  }
+
+  .row { display: flex; gap: 8px; }
+  .row .input { flex: 1; }
+
+  .btn {
+    background: #E8B94A;
+    color: #1B2B22;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Work Sans', sans-serif;
+    white-space: nowrap;
+  }
+  .btn.full { width: 100%; margin-top: 4px; }
+  .btn.secondary {
+    background: transparent;
+    border: 1px solid rgba(237,234,224,0.3);
+    color: #EDEAE0;
+  }
+
+  .people-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .person-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(217,108,140,0.15);
+    border: 1px solid #D96C8C;
+    color: #F2C9D6;
+    padding: 5px 8px 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+  .person-chip button {
+    background: none;
+    border: none;
+    color: #F2C9D6;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px;
+  }
+
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .check-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #24352A;
+    border: 1px solid rgba(237,234,224,0.18);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .check-label input { accent-color: #E8B94A; }
+
+  .error-msg { color: #D96C8C; font-size: 12px; margin-top: 8px; display: none; }
+
+  .results { padding: 26px 26px 60px; }
+
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-title { font-family: 'Kalam', cursive; font-size: 20px; margin: 10px 0 4px; color: #8FAF9D; }
+  .empty-sub { font-size: 13px; color: #7A9385; margin: 0; }
+
+  .expense-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px dashed rgba(237,234,224,0.12);
+  }
+  .expense-row:last-child { border-bottom: none; }
+  .expense-desc { font-weight: 600; font-size: 14px; margin: 0 0 3px; }
+  .expense-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #8FAF9D;
+  }
+  .expense-amount {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: #E8B94A;
+    white-space: nowrap;
+  }
+  .expense-delete {
+    background: none;
+    border: none;
+    color: #7A9385;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+  }
+  .expense-delete:hover { color: #D96C8C; }
+
+  .divider {
+    border: none;
+    border-top: 2px dashed rgba(237,234,224,0.2);
+    margin: 28px 0;
+  }
+
+  .balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 14px;
+  }
+  .balance-name { font-weight: 600; }
+  .balance-amount { font-family: 'IBM Plex Mono', monospace; }
+  .balance-amount.positive { color: #6FA88F; }
+  .balance-amount.negative { color: #D96C8C; }
+  .balance-amount.zero { color: #7A9385; }
+
+  .settle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    font-size: 14px;
+  }
+  .settle-arrow { color: #E8B94A; font-family: 'IBM Plex Mono', monospace; }
+  .settle-amount {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    color: #E8B94A;
+    font-weight: 500;
+  }
+
+  .all-settled { color: #6FA88F; font-family: 'Kalam', cursive; font-size: 18px; text-align: center; padding: 20px 0; }
+</style>
+</head>
+<body>
+
+  <header class="header">
+    <p class="eyebrow">Group Expenses</p>
+    <h1 class="title">The Tab</h1>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+      <h2 class="section-label">Who's splitting?</h2>
+      <div class="row field">
+        <input id="person-input" class="input" type="text" placeholder="Add a name" />
+        <button type="button" class="btn" id="add-person-btn">Add</button>
+      </div>
+      <div class="people-list" id="people-list"></div>
+
+      <h2 class="section-label">Log an expense</h2>
+      <form id="expense-form">
+        <div class="field">
+          <label class="label" for="desc">What was it</label>
+          <input id="desc" class="input" type="text" placeholder="Dinner at Luigi's" />
+        </div>
+        <div class="field">
+          <label class="label" for="amount">Amount</label>
+          <input id="amount" class="input" type="number" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label class="label" for="paid-by">Paid by</label>
+          <select id="paid-by" class="select"></select>
+        </div>
+        <div class="field">
+          <span class="label">Split among</span>
+          <div class="check-group" id="split-group"></div>
+        </div>
+        <button class="btn full" type="submit">Add to the tab</button>
+        <p class="error-msg" id="error-msg"></p>
+      </form>
+    </div>
+
+    <div class="results" id="results">
+      <div class="empty-state" id="empty-state">
+        <p class="empty-title">No expenses on the tab yet</p>
+        <p class="empty-sub">Add people, then log the first expense.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let people = [];
+  let expenses = [];
+
+  const peopleList = document.getElementById("people-list");
+  const paidBySelect = document.getElementById("paid-by");
+  const splitGroup = document.getElementById("split-group");
+  const results = document.getElementById("results");
+  const errorMsg = document.getElementById("error-msg");
+
+  document.getElementById("add-person-btn").addEventListener("click", addPerson);
+  document.getElementById("person-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addPerson(); }
+  });
+
+  function addPerson() {
+    const input = document.getElementById("person-input");
+    const name = input.value.trim();
+    if (!name || people.includes(name)) { input.value = ""; return; }
+    people.push(name);
+    input.value = "";
+    renderPeople();
+  }
+
+  function removePerson(name) {
+    people = people.filter((p) => p !== name);
+    expenses = expenses.filter((e) => e.paidBy !== name);
+    expenses.forEach((e) => { e.splitAmong = e.splitAmong.filter((p) => p !== name); });
+    renderPeople();
+    renderResults();
+  }
+
+  function renderPeople() {
+    peopleList.innerHTML = people.map((name) => `
+      <span class="person-chip">
+        ${escapeHtml(name)}
+        <button type="button" data-name="${escapeHtml(name)}" aria-label="Remove ${escapeHtml(name)}">×</button>
+      </span>
+    `).join("");
+
+    peopleList.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => removePerson(btn.dataset.name));
+    });
+
+    paidBySelect.innerHTML = people.map((name) =>
+      `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+    ).join("");
+
+    splitGroup.innerHTML = people.map((name) => `
+      <label class="check-label">
+        <input type="checkbox" value="${escapeHtml(name)}" checked />
+        ${escapeHtml(name)}
+      </label>
+    `).join("");
+  }
+
+  document.getElementById("expense-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    errorMsg.style.display = "none";
+
+    const desc = document.getElementById("desc").value.trim();
+    const amount = parseFloat(document.getElementById("amount").value);
+    const paidBy = paidBySelect.value;
+    const splitAmong = Array.from(splitGroup.querySelectorAll("input:checked")).map((c) => c.value);
+
+    if (people.length < 2) {
+      showError("Add at least two people before logging an expense.");
+      return;
+    }
+    if (!desc) { showError("Give the expense a description."); return; }
+    if (!amount || amount <= 0) { showError("Enter an amount greater than zero."); return; }
+    if (!paidBy) { showError("Choose who paid."); return; }
+    if (splitAmong.length === 0) { showError("Choose at least one person to split with."); return; }
+
+    expenses.push({ id: Date.now(), desc, amount, paidBy, splitAmong });
+
+    document.getElementById("desc").value = "";
+    document.getElementById("amount").value = "";
+    renderResults();
+  });
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.style.display = "block";
+  }
+
+  function deleteExpense(id) {
+    expenses = expenses.filter((e) => e.id !== id);
+    renderResults();
+  }
+
+  function computeBalances() {
+    const balances = {};
+    people.forEach((p) => { balances[p] = 0; });
+
+    expenses.forEach((e) => {
+      balances[e.paidBy] = (balances[e.paidBy] || 0) + e.amount;
+      const share = e.amount / e.splitAmong.length;
+      e.splitAmong.forEach((p) => {
+        balances[p] = (balances[p] || 0) - share;
+      });
+    });
+
+    return balances;
+  }
+
+  function computeSettlements(balances) {
+    const creditors = [];
+    const debtors = [];
+    Object.entries(balances).forEach(([name, amt]) => {
+      const rounded = Math.round(amt * 100) / 100;
+      if (rounded > 0.01) creditors.push({ name, amt: rounded });
+      else if (rounded < -0.01) debtors.push({ name, amt: -rounded });
+    });
+
+    const settlements = [];
+    let i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const pay = Math.min(debtors[i].amt, creditors[j].amt);
+      settlements.push({ from: debtors[i].name, to: creditors[j].name, amount: pay });
+      debtors[i].amt -= pay;
+      creditors[j].amt -= pay;
+      if (debtors[i].amt < 0.01) i++;
+      if (creditors[j].amt < 0.01) j++;
+    }
+    return settlements;
+  }
+
+  function renderResults() {
+    if (expenses.length === 0) {
+      results.innerHTML = `
+        <div class="empty-state" id="empty-state">
+          <p class="empty-title">No expenses on the tab yet</p>
+          <p class="empty-sub">Add people, then log the first expense.</p>
+        </div>`;
+      return;
+    }
+
+    let html = `<h2 class="section-label">Expenses</h2>`;
+    expenses.slice().reverse().forEach((e) => {
+      html += `
+        <div class="expense-row">
+          <div>
+            <p class="expense-desc">${escapeHtml(e.desc)}</p>
+            <span class="expense-meta">${escapeHtml(e.paidBy)} paid · split ${e.splitAmong.length} way${e.splitAmong.length > 1 ? "s" : ""}</span>
+          </div>
+          <span class="expense-amount">$${e.amount.toFixed(2)}</span>
+          <button class="expense-delete" data-id="${e.id}" aria-label="Delete expense">✕</button>
+        </div>
+      `;
+    });
+
+    const balances = computeBalances();
+    html += `<hr class="divider" /><h2 class="section-label">Balances</h2>`;
+    people.forEach((name) => {
+      const amt = Math.round((balances[name] || 0) * 100) / 100;
+      const cls = amt > 0.01 ? "positive" : amt < -0.01 ? "negative" : "zero";
+      const label = amt > 0.01 ? `+$${amt.toFixed(2)}` : amt < -0.01 ? `-$${Math.abs(amt).toFixed(2)}` : "settled";
+      html += `
+        <div class="balance-row">
+          <span class="balance-name">${escapeHtml(name)}</span>
+          <span class="balance-amount ${cls}">${label}</span>
+        </div>
+      `;
+    });
+
+    const settlements = computeSettlements(balances);
+    html += `<hr class="divider" /><h2 class="section-label">Settle up</h2>`;
+    if (settlements.length === 0) {
+      html += `<p class="all-settled">Everyone's even. Nice.</p>`;
+    } else {
+      settlements.forEach((s) => {
+        html += `
+          <div class="settle-row">
+            <span>${escapeHtml(s.from)}</span>
+            <span class="settle-arrow">→</span>
+            <span>${escapeHtml(s.to)}</span>
+            <span class="settle-amount">$${s.amount.toFixed(2)}</span>
+          </div>
+        `;
+      });
+    }
+
+    results.innerHTML = html;
+
+    results.querySelectorAll(".expense-delete").forEach((btn) => {
+      btn.addEventListener("click", () => deleteExpense(Number(btn.dataset.id)));
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  renderPeople();
+</script>
+
+</body>
 </html>
