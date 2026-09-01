@@ -12,33 +12,33 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: #1B2B22;
+    background: #0F172A;
     background-image:
       radial-gradient(circle at 15% 10%, rgba(232,185,74,0.05), transparent 40%),
       radial-gradient(circle at 90% 80%, rgba(217,108,140,0.06), transparent 45%);
-    color: #EDEAE0;
-    font-family: 'Work Sans', -apple-system, sans-serif;
+    color: #F8FAFC;
+    font-family: 'inter', -apple-system, sans-serif;
   }
 
   .header {
-    padding: 30px 24px 18px;
-    border-bottom: 2px dashed rgba(237,234,224,0.2);
-    text-align: center;
+    padding: 30px 240px 18px;
+    border-bottom: 2px solid rgba(237,234,224,0.2);
+    text-align: left;
+    font-family: 'inter', sans-serif;
   }
   .eyebrow {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.2em;
+    font-size: 12px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #6FA88F;
+    color: #94a3b8;
+    font-weight: 500;
     margin: 0 0 6px;
   }
   .title {
-    font-family: 'Kalam', cursive;
     font-size: clamp(32px, 5vw, 46px);
     font-weight: 700;
     margin: 0;
-    color: #E8B94A;
+    color: #e2e8f0;
     transform: rotate(-1deg);
   }
 
@@ -50,21 +50,23 @@
     margin: 0 auto;
   }
   @media (max-width: 800px) {
-    .layout { grid-template-columns: 1fr; }
+    .layout { grid-template-columns: 1fr;}
   }
 
   .panel {
     padding: 26px 22px;
-    border-right: 2px dashed rgba(237,234,224,0.15);
+    border-right: 2px solid rgba(237,234,224,0.15);
+    background-color: #1e293b;
+    border-radius: 12px;
   }
   @media (max-width: 800px) {
-    .panel { border-right: none; border-bottom: 2px dashed rgba(237,234,224,0.15); }
+    .panel { border-right: none; border-bottom: 2px solid rgba(237,234,224,0.15); }
   }
 
   .section-label {
-    font-family: 'Kalam', cursive;
+    font-family: 'inter', sans-serif;
     font-size: 18px;
-    color: #EDEAE0;
+    color: #cbd5e1;
     margin: 0 0 12px;
   }
 
@@ -75,22 +77,26 @@
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #8FAF9D;
+    color: #cbd5e1;
     margin-bottom: 6px;
   }
 
   .input, .select {
     width: 100%;
-    background: #24352A;
-    border: 1px solid rgba(237,234,224,0.18);
-    color: #EDEAE0;
-    padding: 9px 11px;
-    border-radius: 4px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    padding: 10px 12px;
+    border-radius: 8px;
     font-family: 'Work Sans', sans-serif;
-    font-size: 14px;
+    font-size: 16px;
   }
+  .input::placeholder, .select option { color: #94a3b8;
+  opacity: 0.8;
+  }
+  
   .input:focus, .select:focus, .btn:focus-visible, .check-label:focus-within {
-    outline: 2px solid #E8B94A;
+    outline: 2px solid #38bdf8;
     outline-offset: 2px;
   }
 
@@ -98,16 +104,17 @@
   .row .input { flex: 1; }
 
   .btn {
-    background: #E8B94A;
-    color: #1B2B22;
+    background: #10b981;
+    color: #0f172a;
     border: none;
     padding: 9px 14px;
-    border-radius: 4px;
+    border-radius: 8px;
     font-weight: 600;
     font-size: 13px;
     cursor: pointer;
     font-family: 'Work Sans', sans-serif;
     white-space: nowrap;
+    transition: background-color 0.2s ease;
   }
   .btn.full { width: 100%; margin-top: 4px; }
   .btn.secondary {
@@ -115,6 +122,9 @@
     border: 1px solid rgba(237,234,224,0.3);
     color: #EDEAE0;
   }
+  .btn:hover { background: #059669;
+  }
+  .btn:active { background: #047857; }
 
   .people-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
   .person-chip {
@@ -158,11 +168,42 @@
 
   .error-msg { color: #D96C8C; font-size: 12px; margin-top: 8px; display: none; }
 
-  .results { padding: 26px 26px 60px; }
+  .results { 
+    padding: 26px 26px 60px;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 24px;
+    align-items: stretch;
+    min-height: 100%;
 
-  .empty-state { text-align: center; padding: 60px 20px; }
-  .empty-title { font-family: 'Kalam', cursive; font-size: 20px; margin: 10px 0 4px; color: #8FAF9D; }
-  .empty-sub { font-size: 13px; color: #7A9385; margin: 0; }
+  }
+
+  .empty-state { 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center; 
+    min-height: 260px;
+  }
+  .empty-icon { 
+    stroke: rgba(255,255,255,0.35); 
+    margin-bottom: 12px; 
+  }
+  .empty-title { 
+    font-family: 'inter', sans-serif;
+    font-size: 20px; 
+    font-weight: 600;
+    margin: 10px 0 4px; 
+    color: #f8fafc; 
+  }
+  .empty-sub { 
+    font-size: 14px; 
+    color: #94a3b8; 
+    margin: 0; 
+  }
 
   .expense-row {
     display: grid;
@@ -179,18 +220,18 @@
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #8FAF9D;
+    color: #94a3b8;
   }
   .expense-amount {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 16px;
-    color: #E8B94A;
+    color: #f8fafc;
     white-space: nowrap;
   }
   .expense-delete {
     background: none;
     border: none;
-    color: #7A9385;
+    color: #94a3b8;
     cursor: pointer;
     font-size: 16px;
     padding: 4px;
@@ -212,9 +253,9 @@
   }
   .balance-name { font-weight: 600; }
   .balance-amount { font-family: 'IBM Plex Mono', monospace; }
-  .balance-amount.positive { color: #6FA88F; }
-  .balance-amount.negative { color: #D96C8C; }
-  .balance-amount.zero { color: #7A9385; }
+  .balance-amount.positive { color: #10b981; }
+  .balance-amount.negative { color: #f43f5e; }
+  .balance-amount.zero { color: #64748b; }
 
   .settle-row {
     display: flex;
@@ -223,15 +264,21 @@
     padding: 10px 0;
     font-size: 14px;
   }
-  .settle-arrow { color: #E8B94A; font-family: 'IBM Plex Mono', monospace; }
+  .settle-arrow { color: #64748b; font-family: 'IBM Plex Mono', monospace; }
   .settle-amount {
     margin-left: auto;
     font-family: 'IBM Plex Mono', monospace;
-    color: #E8B94A;
+    color: #38bdf8;
     font-weight: 500;
   }
 
-  .all-settled { color: #6FA88F; font-family: 'Kalam', cursive; font-size: 18px; text-align: center; padding: 20px 0; }
+  .all-settled { 
+    color: #10b981; 
+    font-family: 'Kalam', cursive; 
+    font-size: 18px;
+    text-align: center; 
+    padding: 20px 0; 
+    }
 </style>
 </head>
 <body>
@@ -258,7 +305,7 @@
         </div>
         <div class="field">
           <label class="label" for="amount">Amount</label>
-          <input id="amount" class="input" type="number" min="0" step="0.01" placeholder="0.00" />
+          <input id="amount" class="input" type="number" min="0" step="0.01" placeholder="$0.00" />
         </div>
         <div class="field">
           <label class="label" for="paid-by">Paid by</label>
@@ -275,12 +322,17 @@
 
     <div class="results" id="results">
       <div class="empty-state" id="empty-state">
+        <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1v2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+          <path d="M8 7h8" />
+          <path d="M8 11h8" />
+          <path d="M8 15h5" />
+        </svg>
         <p class="empty-title">No expenses on the tab yet</p>
         <p class="empty-sub">Add people, then log the first expense.</p>
       </div>
     </div>
   </div>
-
 <script>
   let people = [];
   let expenses = [];
@@ -479,6 +531,5 @@
 
   renderPeople();
 </script>
-
 </body>
 </html>
